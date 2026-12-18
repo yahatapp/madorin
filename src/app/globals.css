@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+:root {
+  /* Material Design 3 — Architectural Sage & Warm Stone Tonal Palette (Light) */
+  --background: #f8faf7;
+  --foreground: #191c1a;
+  --surface: #f8faf7;
+  --surface-dim: #d8dbd6;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f2f4ef;
+  --surface-container: #ecefe9;
+  --surface-container-high: #e6e9e3;
+  --surface-container-highest: #e1e4de;
+
+  --primary: #1b6b52;
+  --primary-foreground: #ffffff;
+  --primary-container: #a6f2d3;
+  --on-primary-container: #002116;
+
+  --secondary: #4d6358;
+  --secondary-foreground: #ffffff;
+  --secondary-container: #cfe9da;
+  --on-secondary-container: #0a1f16;
+
+  --tertiary: #3f6374;
+  --tertiary-foreground: #ffffff;
+  --tertiary-container: #c2e8fc;
+  --on-tertiary-container: #001f2a;
+
+  --error: #ba1a1a;
+  --error-foreground: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #410002;
+
+  --outline: #707973;
+  --outline-variant: #bfc9c1;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #111412;
+    --foreground: #e1e4de;
+    --surface: #111412;
+    --surface-dim: #111412;
+    --surface-container-lowest: #0c0f0d;
+    --surface-container-low: #191c1a;
+    --surface-container: #1d201e;
+    --surface-container-high: #272b28;
+    --surface-container-highest: #323633;
+
+    --primary: #8bd6b8;
+    --primary-foreground: #003828;
+    --primary-container: #00513c;
+    --on-primary-container: #a6f2d3;
+
+    --secondary: #b4ccbe;
+    --secondary-foreground: #1f352b;
+    --secondary-container: #354b40;
+    --on-secondary-container: #cfe9da;
+
+    --tertiary: #a7cce0;
+    --tertiary-foreground: #0a3544;
+    --tertiary-container: #264b5c;
+    --on-tertiary-container: #c2e8fc;
+
+    --error: #ffb4ab;
+    --error-foreground: #690005;
+    --error-container: #93000a;
+    --on-error-container: #ffdad6;
+
+    --outline: #89938c;
+    --outline-variant: #404943;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-foreground: var(--tertiary-foreground);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+
+  --font-sans: var(--font-noto-sans-jp), system-ui, -apple-system, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
