@@ -5,13 +5,35 @@ import { createDefaultFloorPlan } from "@/config/presets";
 import { getCloudflareBindings, getDb } from "@/db";
 import { floorPlans, users } from "@/db/schema";
 import { verifyLineRequest } from "@/lib/auth/line-auth";
-import { MAX_PLANS_PER_USER } from "@/types/floor-plan";
+import { resolveMaxPlansPerUser } from "@/types/floor-plan";
+
+const MAX_PLANS_ERROR_MARKER = "MAX_PLANS_PER_USER_EXCEEDED";
 
 const createPlanSchema = z.object({
   title: z.string().trim().min(1).max(60).default("新しい間取り案"),
   isShared: z.boolean().optional().default(true),
   planData: z.record(z.string(), z.unknown()).optional(),
 });
+
+function isMaxPlansTriggerError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  if (error.message.includes(MAX_PLANS_ERROR_MARKER)) {
+    return true;
+  }
+  const cause = (error as { cause?: unknown }).cause;
+  return cause instanceof Error && cause.message.includes(MAX_PLANS_ERROR_MARKER);
+}
+
+function maxPlansExceededResponse(maxPlans: number) {
+  return NextResponse.json(
+    {
+      error: `保存上限（${maxPlans}件）に達しています。既存の間取りを削除または上書きしてください。`,
+    },
+    { status: 409 },
+  );
+}
 
 export async function GET(request: Request) {
   const env = await getCloudflareBindings();
@@ -29,7 +51,7 @@ export async function GET(request: Request) {
     );
   }
 
-  const maxPlans = Number(env.MAX_PLANS_PER_USER ?? MAX_PLANS_PER_USER);
+  const maxPlans = resolveMaxPlansPerUser(env.MAX_PLANS_PER_USER);
   const rows = await db
     .select({
       id: floorPlans.id,
@@ -42,8 +64,7 @@ export async function GET(request: Request) {
     })
     .from(floorPlans)
     .where(eq(floorPlans.ownerLineUserId, auth.user.lineUserId))
-    .orderBy(desc(floorPlans.updatedAt))
-    .limit(maxPlans);
+    .orderBy(desc(floorPlans.updatedAt));
 
   return NextResponse.json({
     user: auth.user,
@@ -77,24 +98,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const maxPlans = Number(env.MAX_PLANS_PER_USER ?? MAX_PLANS_PER_USER);
-  const countRows = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(floorPlans)
-    .where(eq(floorPlans.ownerLineUserId, auth.user.lineUserId));
-
-  const currentCount = Number(countRows[0]?.count ?? 0);
-  if (currentCount >= maxPlans) {
-    return NextResponse.json(
-      {
-        error: `保存上限（${maxPlans}件）に達しています。既存の間取りを削除または上書きしてください。`,
-      },
-      { status: 409 },
-    );
-  }
-
+  const maxPlans = resolveMaxPlansPerUser(env.MAX_PLANS_PER_USER);
   const now = new Date().toISOString();
-  await db
+  const planId = crypto.randomUUID();
+  const shareToken = crypto.randomUUID().replaceAll("-", "");
+  const planDocument = parsed.data.planData ?? createDefaultFloorPlan();
+
+  const upsertUserQuery = db
     .insert(users)
     .values({
       lineUserId: auth.user.lineUserId,
@@ -112,20 +122,40 @@ export async function POST(request: Request) {
       },
     });
 
-  const planId = crypto.randomUUID();
-  const shareToken = crypto.randomUUID().replaceAll("-", "");
-  const planDocument = parsed.data.planData ?? createDefaultFloorPlan();
+  const conditionalInsertQuery = db
+    .insert(floorPlans)
+    .select(
+      sql`select
+        ${planId},
+        ${auth.user.lineUserId},
+        ${parsed.data.title},
+        ${shareToken},
+        ${parsed.data.isShared ? 1 : 0},
+        ${JSON.stringify(planDocument)},
+        ${now},
+        ${now}
+      where (
+        select count(*)
+        from ${floorPlans}
+        where ${floorPlans.ownerLineUserId} = ${auth.user.lineUserId}
+      ) < ${maxPlans}`,
+    )
+    .returning({ id: floorPlans.id });
 
-  await db.insert(floorPlans).values({
-    id: planId,
-    ownerLineUserId: auth.user.lineUserId,
-    title: parsed.data.title,
-    shareToken,
-    isShared: parsed.data.isShared,
-    planDataJson: JSON.stringify(planDocument),
-    createdAt: now,
-    updatedAt: now,
-  });
+  let insertedRows: Array<{ id: string }>;
+  try {
+    const [, rows] = await db.batch([upsertUserQuery, conditionalInsertQuery]);
+    insertedRows = rows;
+  } catch (error) {
+    if (isMaxPlansTriggerError(error)) {
+      return maxPlansExceededResponse(maxPlans);
+    }
+    throw error;
+  }
+
+  if (insertedRows.length === 0) {
+    return maxPlansExceededResponse(maxPlans);
+  }
 
   return NextResponse.json(
     {

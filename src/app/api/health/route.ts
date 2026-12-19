@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCloudflareBindings } from "@/db";
+import { resolveMaxPlansPerUser } from "@/types/floor-plan";
 
 export async function GET() {
   try {
@@ -9,7 +10,7 @@ export async function GET() {
       service: "madori-liff",
       hasDbBinding: Boolean(env.DB),
       mockMode: env.NEXT_PUBLIC_LIFF_MOCK === "true",
-      maxPlansPerUser: Number(env.MAX_PLANS_PER_USER ?? 5),
+      maxPlansPerUser: resolveMaxPlansPerUser(env.MAX_PLANS_PER_USER),
       timestamp: new Date().toISOString(),
     });
   } catch (error) {

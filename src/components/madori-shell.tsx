@@ -170,8 +170,8 @@ export function MadoriShell() {
 
           <TabsContent value={activeTab}>
             <Card className="overflow-hidden">
-              <CardHeader className="flex-row items-center justify-between pb-2">
-                <div>
+              <CardHeader className="flex-row items-center justify-between gap-2 pb-2">
+                <div className="min-w-0">
                   <CardTitle>
                     {activeTab === "1"
                       ? "1F 平面プラン（骨格プレビュー）"
@@ -188,6 +188,7 @@ export function MadoriShell() {
                   size="sm"
                   variant="tonal"
                   onClick={cycleTimeSlot}
+                  className="shrink-0"
                 >
                   時間帯: {TIME_LABELS[plan.sunlight.timeSlot]}
                 </Button>

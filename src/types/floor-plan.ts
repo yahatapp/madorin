@@ -180,6 +180,18 @@ export interface FloorPlanSummary {
 }
 
 export const MAX_PLANS_PER_USER = 5;
+
+export function resolveMaxPlansPerUser(raw?: string | null): number {
+  if (raw === undefined || raw === null || raw.trim() === "") {
+    return MAX_PLANS_PER_USER;
+  }
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    return MAX_PLANS_PER_USER;
+  }
+  return Math.min(parsed, MAX_PLANS_PER_USER);
+}
+
 export const SHAKU_MODULE_MM = 910;
 export const HALF_SHAKU_MODULE_MM = 455;
 export const TSUBO_TO_SQM = 3.305785;
