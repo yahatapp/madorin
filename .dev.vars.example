@@ -1,0 +1,6 @@
+# Cloudflare Workers local secrets (.dev.vars - do NOT commit real secrets)
+LINE_CHANNEL_ID=
+# Comma-separated LINE userIds allowed to use the app (supplemented by D1 allowed_users table)
+ALLOWED_LINE_USER_IDS=U0000000000000000000000000000mock
+MAX_PLANS_PER_USER=5
+NEXT_PUBLIC_LIFF_MOCK=true

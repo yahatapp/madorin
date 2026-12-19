@@ -1,0 +1,1 @@
+"LINEのLIFFアプリ(無料・審査不要)で動く家づくりの間取り検討アプリMVP。土地サイズ入力、建物形状入力、1F/2F切替、トイレ・風呂等の主要要素プリセットと階段幅などの可変パラメータ、車プリセット、前面道路・セットバック・共用部分入力、東西南北と日当たりの超簡易シミュレーション。Next.js SPA + OpenNext on Cloudflare Workers + Cloudflare D1 (Drizzle) + スマホ320px前提 + LINEログイン＆LINEアカウントID制限 + ユーザーごと最大5件保存＆デフォルト共有 + Material Design 3 × Tailwind v4 × shadcn/ui。"
