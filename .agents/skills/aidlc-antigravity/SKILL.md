@@ -2,7 +2,7 @@
 name: aidlc-antigravity
 description: >-
   Antigravity向け AWS AI-DLC V2 (awslabs/aidlc-workflows) ハイブリッド実行スキル。
-  間取り検討LIFFアプリ (madori-liff) のMVPサイクル (mvpスコープ 20/30ステージ) や機能追加・バグ修正を、
+  間取り検討LIFFアプリ (madorin) のMVPサイクル (mvpスコープ 20/30ステージ) や機能追加・バグ修正を、
   公式 aidlc エンジン CLI と Antigravity のツール (ask_question, invoke_subagent, update_steps) を連動させて進める際に使用する。
 ---
 

@@ -1,4 +1,4 @@
-# madori-liff — 家づくり間取り検討 LINE LIFF アプリ (AGENTS.md)
+# madorin — 家づくり間取り検討 LINE LIFF アプリ (AGENTS.md)
 
 このリポジトリは、**LINE LIFF（無料・審査不要の LINE Login チャネル配下）** で動作するスマホファースト（`320px` 基準）の間取り検討アプリを、**AWS AI-DLC V2 (`awslabs/aidlc-workflows`) × Antigravity ハイブリッド構成**で開発するためのワークスペースです。
 
