@@ -7,7 +7,7 @@ export async function GET() {
     const env = await getCloudflareBindings();
     return NextResponse.json({
       ok: true,
-      service: "madori-liff",
+      service: "madorin",
       hasDbBinding: Boolean(env.DB),
       mockMode: env.NEXT_PUBLIC_LIFF_MOCK === "true",
       maxPlansPerUser: resolveMaxPlansPerUser(env.MAX_PLANS_PER_USER),

@@ -1,4 +1,4 @@
-# madori-liff — 家づくり間取り検討 LINE LIFF アプリ
+# madorin — 家づくり間取り検討 LINE LIFF アプリ
 
 LINE の LIFF アプリ（無料・ボット審査不要の LINE Login チャネル配下）として動作する、スマートフォン（`320px` 基準）向けの間取り検討 Web アプリケーションです。
 

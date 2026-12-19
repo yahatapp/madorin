@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "madori-liff",
+  "name": "madorin",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -14,8 +14,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "madori-liff-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "madorin-db",
+      "database_id": "93fc51f8-6786-48d4-b4bd-c44149e10fa4",
       "migrations_dir": "drizzle/migrations"
     }
   ],

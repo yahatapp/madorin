@@ -5,7 +5,7 @@
 
 ## Way of Working
 
-- Project: LINE LIFF 間取り検討アプリ (`madori-liff`).
+- Project: LINE LIFF 間取り検討アプリ (`madorin`).
 - Cycle 1 targets the full MVP scope (`mvp` profile, 20/30 stages, Standard depth) in `/home/antigravity/madori-liff`.
 
 ## Walking Skeleton
