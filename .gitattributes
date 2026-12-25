@@ -1,3 +1,9 @@
+# BEGIN apm generated files: /
+/.agents/skills/frontend-design/LICENSE.txt linguist-generated
+/.agents/skills/frontend-design/SKILL.md linguist-generated
+/.agents/skills/web-design-guidelines/SKILL.md linguist-generated
+/.agents/skills/web-design-guidelines/references/command.md linguist-generated
+# END apm generated files: /
 # BEGIN AI-DLC:gitattributes
 # AI-DLC: marks its record of each piece of work as generated, which GitHub and GitLab fold in request diffs; a line of yours below this part wins
 aidlc/spaces/*/intents/** linguist-generated gitlab-generated

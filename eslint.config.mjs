@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "aidlc/**",
     ".codex/**",
     ".agents/**",
+    "apm_modules/**",
     "next-env.d.ts",
     "cloudflare-env.d.ts",
   ]),

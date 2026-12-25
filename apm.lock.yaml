@@ -1,0 +1,116 @@
+lockfile_version: '4'
+apm_version: 1.0.0
+manifest_targets:
+- antigravity
+dependencies:
+- repo_url: anthropics/skills
+  name: f2db8404c222e36c
+  host: github.com
+  resolved_commit: 719bc4d770751e89b8937629f83a2f87bcdef070
+  version: 719bc4d
+  package_type: marketplace_plugin
+  deployed_files:
+  - .agents/skills/frontend-design
+  - .agents/skills/frontend-design/LICENSE.txt
+  - .agents/skills/frontend-design/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/frontend-design/LICENSE.txt: sha256:0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594
+    .agents/skills/frontend-design/SKILL.md: sha256:d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3
+  content_hash: sha256:ec83254edb7c766971560378f1bb4421dabd6844f12e1648a499e49201b6b0fe
+  skill_subset:
+  - frontend-design
+- repo_url: vercel-labs/agent-skills
+  name: agent-skills
+  host: github.com
+  resolved_commit: 18e8440f8e9eebe072fe1617bf19af957e942a97
+  version: unknown
+  package_type: skill_bundle
+  deployed_files:
+  - .agents/skills/web-design-guidelines
+  - .agents/skills/web-design-guidelines/SKILL.md
+  - .agents/skills/web-design-guidelines/references/command.md
+  deployed_file_hashes:
+    .agents/skills/web-design-guidelines/SKILL.md: sha256:360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070
+    .agents/skills/web-design-guidelines/references/command.md: sha256:d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234
+  content_hash: sha256:2198be67c300df05aef224fa216e8c06658c6511792b0f9c94175d061592a691
+  skill_subset:
+  - web-design-guidelines
+deployments:
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/frontend-design
+  runtime: null
+  scope: project
+  owners:
+  - anthropics/skills
+  active_owner: anthropics/skills
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/frontend-design/LICENSE.txt
+  runtime: null
+  scope: project
+  owners:
+  - anthropics/skills
+  active_owner: anthropics/skills
+  content_hash: sha256:0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/frontend-design/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - anthropics/skills
+  active_owner: anthropics/skills
+  content_hash: sha256:d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/web-design-guidelines
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/agent-skills
+  active_owner: vercel-labs/agent-skills
+  content_hash: null
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/web-design-guidelines/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/agent-skills
+  active_owner: vercel-labs/agent-skills
+  content_hash: sha256:360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070
+- kind: project-relative
+  target: antigravity
+  value: .agents/skills/web-design-guidelines/references/command.md
+  runtime: null
+  scope: project
+  owners:
+  - vercel-labs/agent-skills
+  active_owner: vercel-labs/agent-skills
+  content_hash: sha256:d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234
+- kind: uri
+  target: mcp
+  value: shadcn
+  runtime: antigravity
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:7983bc532dced9bc6fbce5f839a5ae495f59771ca6aa6ffc42b1dacd80846a3b
+mcp_servers:
+- shadcn
+mcp_configs:
+  shadcn:
+    name: shadcn
+    transport: stdio
+    args:
+    - -y
+    - shadcn@latest
+    - mcp
+    registry: false
+    command: npx
+mcp_target_servers:
+  antigravity:
+  - shadcn
