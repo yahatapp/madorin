@@ -11,8 +11,6 @@ const eslintConfig = defineConfig([
     ".wrangler/**",
     "out/**",
     "build/**",
-    "aidlc/**",
-    ".codex/**",
     ".agents/**",
     "apm_modules/**",
     "next-env.d.ts",
