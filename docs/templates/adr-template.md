@@ -2,7 +2,7 @@
 
 - **ステータス**: Proposed | Accepted | Superseded
 - **日付**: YYYY-MM-DD
-- **関連 Intent / Stage**: `<intent-id>` / Stage `<stage-slug>`
+- **関連 Issue / PR**:
 
 ## コンテキスト
 解決すべき技術的・ドメイン的課題と制約（Cloudflare Workers / D1 / LINE LIFF / 320px UI 等）。

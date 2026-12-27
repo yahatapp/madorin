@@ -17,7 +17,6 @@ LINE の LIFF アプリ（無料・ボット審査不要の LINE Login チャネ
 - **Frontend**: Next.js 16 (App Router SPA) + React 19 + TypeScript + `@line/liff`
 - **Hosting / API**: Cloudflare Workers (`@opennextjs/cloudflare` + `wrangler.jsonc`)
 - **Database**: Cloudflare D1 (SQLite) + Drizzle ORM (`src/db/schema.ts`, `drizzle/migrations/`)
-- **AI-DLC**: AWS AI-DLC V2 (`aidlc` CLI 2.12.0, `mvp` スコープ) × Antigravity ハイブリッド構成
 
 ## セットアップ & 開発コマンド
 
@@ -39,14 +38,3 @@ pnpm test
 pnpm build
 pnpm cf:build
 ```
-
-## AI-DLC V2 MVP サイクルの進め方
-
-プロジェクト初期化時に **Cycle 1 (`mvp` スコープ: 20/30 ステージ / Standard depth)** の Intent が作成済みです（Phase 0 完了・Stage `1.1 intent-capture` 開始待ち）。
-
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-aidlc engine status
-```
-
-Antigravity 上で「AI-DLC V2 の Stage 1.1 (Intent Capture) から進めて」と指示すると、`.agents/skills/aidlc-antigravity/SKILL.md` と `.agents/hooks.json` に沿って質問票・レビュー・承認ゲートを対話的に進行します。

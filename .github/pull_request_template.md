@@ -1,6 +1,5 @@
-## 概要 / AI-DLC V2 トレーサビリティ
-- **AI-DLC Intent**: `aidlc/spaces/default/intents/<intent-dir>`
-- **対象 Stage / Unit**: 例) Construction Stage 3.5 / `<unit-name>`
+## 概要
+- **関連 Issue / PR**:
 - **変更内容**:
 
 ## 要件・制約チェックリスト

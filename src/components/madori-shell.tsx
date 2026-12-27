@@ -318,7 +318,7 @@ export function MadoriShell() {
           </TabsContent>
         </Tabs>
 
-        {/* AI-DLC V2 & Allowlist Info Card */}
+        {/* Walking Skeleton & Allowlist Info Card */}
         <Card className="mt-3">
           <CardHeader className="pb-1.5">
             <CardTitle className="flex items-center gap-1.5 text-xs">
@@ -329,9 +329,6 @@ export function MadoriShell() {
           <CardContent className="space-y-1 text-[11px] text-foreground/75">
             <p>
               Cloudflare Workers + D1 + LINE LIFF（許可ID制・5案保存・デフォルト共有）の骨格が構成されています。
-            </p>
-            <p className="text-foreground/60">
-              AI-DLC V2 (MVP 20ステージ) は Stage 1.1 から対話承認で進行できます。
             </p>
           </CardContent>
         </Card>
