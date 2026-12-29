@@ -1,4 +1,14 @@
-import type { SunlightSeason, SunlightTimeSlot } from "@/types/floor-plan";
+import type {
+  BuildingFloorConfig,
+  CardinalDirection,
+  FloorLevel,
+  PlacedElement,
+  PlacedWindow,
+  SunlightSeason,
+  SunlightTimeSlot,
+  WindowType,
+} from "@/types/floor-plan";
+import { getFloorBlocks, isPointInRects } from "./floor-plan-geometry";
 
 export interface SolarPosition {
   /** 太陽方位角 (北=0°, 東=90°, 南=180°, 西=270°) */
@@ -77,4 +87,219 @@ export function calculateRoadSetbackMm(roadWidthMm: number, autoSetback: boolean
     return 0;
   }
   return Math.max(0, Math.round((4000 - roadWidthMm) / 2));
+}
+
+export const WINDOW_HEIGHT_SPECS: Record<WindowType, { topMm: number; sillMm: number }> = {
+  full: { topMm: 2000, sillMm: 0 },
+  waist: { topMm: 2000, sillMm: 900 },
+  high: { topMm: 2400, sillMm: 1800 },
+};
+
+export interface WindowSegmentMm {
+  x1Mm: number;
+  y1Mm: number;
+  x2Mm: number;
+  y2Mm: number;
+  wallSide: CardinalDirection;
+}
+
+export interface PointMm {
+  xMm: number;
+  yMm: number;
+}
+
+export interface WindowLightPolygon {
+  windowId: string;
+  floor: FloorLevel;
+  polygon: [PointMm, PointMm, PointMm, PointMm];
+  intensity: number;
+  incidence: number;
+  reachMm: number;
+}
+
+export interface RoomIllumination {
+  isSunlit: boolean;
+  level: number;
+}
+
+const WALL_OUTWARD_NORMALS: Record<CardinalDirection, { nx: number; ny: number }> = {
+  N: { nx: 0, ny: -1 },
+  E: { nx: 1, ny: 0 },
+  S: { nx: 0, ny: 1 },
+  W: { nx: -1, ny: 0 },
+};
+
+/**
+ * 窓の wallSide / offsetAlongWallMm / widthMm から、建物ローカル座標上の外壁線分を求める。
+ * L字・コの字・カスタムブロックでは、指定位置に該当する最も外側のブロック辺へ吸着する。
+ */
+export function resolveWindowSegment(
+  win: PlacedWindow,
+  floorConfig: BuildingFloorConfig,
+): WindowSegmentMm {
+  const blocks = getFloorBlocks(floorConfig);
+  const w = Math.max(300, Math.round(win.widthMm));
+  const isHorizontal = win.wallSide === "N" || win.wallSide === "S";
+  const spanMax = isHorizontal ? floorConfig.boundingWidthMm : floorConfig.boundingDepthMm;
+  const clampedStart = Math.max(0, Math.min(Math.max(0, spanMax - w), Math.round(win.offsetAlongWallMm)));
+  const center = clampedStart + w / 2;
+
+  if (isHorizontal) {
+    const candidates = blocks.filter((b) => center >= b.xMm && center <= b.xMm + b.widthMm);
+    const pool = candidates.length > 0 ? candidates : blocks;
+    const chosen =
+      win.wallSide === "N"
+        ? pool.reduce((best, b) => (b.yMm < best.yMm ? b : best), pool[0])
+        : pool.reduce((best, b) => (b.yMm + b.depthMm > best.yMm + best.depthMm ? b : best), pool[0]);
+
+    const xMin = chosen.xMm;
+    const xMax = chosen.xMm + chosen.widthMm;
+    const effW = Math.min(w, Math.max(100, xMax - xMin));
+    const x1 = Math.max(xMin, Math.min(xMax - effW, clampedStart));
+    const y = win.wallSide === "N" ? chosen.yMm : chosen.yMm + chosen.depthMm;
+    return { x1Mm: Math.round(x1), y1Mm: Math.round(y), x2Mm: Math.round(x1 + effW), y2Mm: Math.round(y), wallSide: win.wallSide };
+  }
+
+  const candidates = blocks.filter((b) => center >= b.yMm && center <= b.yMm + b.depthMm);
+  const pool = candidates.length > 0 ? candidates : blocks;
+  const chosen =
+    win.wallSide === "W"
+      ? pool.reduce((best, b) => (b.xMm < best.xMm ? b : best), pool[0])
+      : pool.reduce((best, b) => (b.xMm + b.widthMm > best.xMm + best.widthMm ? b : best), pool[0]);
+
+  const yMin = chosen.yMm;
+  const yMax = chosen.yMm + chosen.depthMm;
+  const effW = Math.min(w, Math.max(100, yMax - yMin));
+  const y1 = Math.max(yMin, Math.min(yMax - effW, clampedStart));
+  const x = win.wallSide === "W" ? chosen.xMm : chosen.xMm + chosen.widthMm;
+  return { x1Mm: Math.round(x), y1Mm: Math.round(y1), x2Mm: Math.round(x), y2Mm: Math.round(y1 + effW), wallSide: win.wallSide };
+}
+
+/**
+ * 窓の位置・向き・種別と太陽位置から、室内へ差し込む直射光の光帯ポリゴン（建物ローカル座標）を算出する。
+ */
+export function computeWindowLightPolygon(
+  win: PlacedWindow,
+  floorConfig: BuildingFloorConfig,
+  solar: SolarPosition,
+): WindowLightPolygon | null {
+  const azRad = (solar.azimuthDeg * Math.PI) / 180;
+  // 太陽が存在する方向への単位ベクトル（画面上=北=-Y、右=東=+X）
+  const sunDirX = Math.sin(azRad);
+  const sunDirY = -Math.cos(azRad);
+  const normal = WALL_OUTWARD_NORMALS[win.wallSide];
+  const incidence = sunDirX * normal.nx + sunDirY * normal.ny;
+
+  if (incidence <= 0.08) {
+    return null;
+  }
+
+  const seg = resolveWindowSegment(win, floorConfig);
+  const spec = WINDOW_HEIGHT_SPECS[win.windowType];
+  const rayDirX = -sunDirX;
+  const rayDirY = -sunDirY;
+
+  const nearDistMm = Math.min(12000, Math.round(spec.sillMm * solar.shadowLengthFactor));
+  const farDistMm = Math.min(12000, Math.round(spec.topMm * solar.shadowLengthFactor));
+  const reachMm = Math.max(0, farDistMm - nearDistMm);
+
+  const p1: PointMm = {
+    xMm: Math.round(seg.x1Mm + rayDirX * nearDistMm),
+    yMm: Math.round(seg.y1Mm + rayDirY * nearDistMm),
+  };
+  const p2: PointMm = {
+    xMm: Math.round(seg.x2Mm + rayDirX * nearDistMm),
+    yMm: Math.round(seg.y2Mm + rayDirY * nearDistMm),
+  };
+  const p3: PointMm = {
+    xMm: Math.round(seg.x2Mm + rayDirX * farDistMm),
+    yMm: Math.round(seg.y2Mm + rayDirY * farDistMm),
+  };
+  const p4: PointMm = {
+    xMm: Math.round(seg.x1Mm + rayDirX * farDistMm),
+    yMm: Math.round(seg.y1Mm + rayDirY * farDistMm),
+  };
+
+  const intensity = Math.min(1, Math.max(0.18, Number((incidence * 0.95).toFixed(2))));
+
+  return {
+    windowId: win.id,
+    floor: win.floor,
+    polygon: [p1, p2, p3, p4],
+    intensity,
+    incidence: Number(incidence.toFixed(2)),
+    reachMm,
+  };
+}
+
+function isPointInPolygon(px: number, py: number, polygon: ReadonlyArray<PointMm>): boolean {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const xi = polygon[i].xMm;
+    const yi = polygon[i].yMm;
+    const xj = polygon[j].xMm;
+    const yj = polygon[j].yMm;
+
+    const intersect =
+      yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi || 1e-9) + xi;
+    if (intersect) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/**
+ * 5×5グリッドサンプルを用いて、各配置要素が室内光帯ポリゴンに入っている度合いを算出する。
+ */
+export function computeRoomIllumination(
+  elements: ReadonlyArray<PlacedElement>,
+  floorConfig: BuildingFloorConfig,
+  windows: ReadonlyArray<PlacedWindow>,
+  solar: SolarPosition,
+): Record<string, RoomIllumination> {
+  const blocks = getFloorBlocks(floorConfig);
+  const floorWindows = windows.filter((w) => w.floor === floorConfig.floor);
+  const lightPolys = floorWindows
+    .map((w) => computeWindowLightPolygon(w, floorConfig, solar))
+    .filter((p): p is WindowLightPolygon => p !== null);
+
+  const result: Record<string, RoomIllumination> = {};
+  const floorElements = elements.filter((el) => el.floor === floorConfig.floor);
+
+  for (const el of floorElements) {
+    if (lightPolys.length === 0) {
+      result[el.id] = { isSunlit: false, level: 0 };
+      continue;
+    }
+    let litScore = 0;
+    const gridN = 5;
+    const total = gridN * gridN;
+
+    for (let gx = 0; gx < gridN; gx++) {
+      const px = el.xMm + ((gx + 0.5) / gridN) * el.widthMm;
+      for (let gy = 0; gy < gridN; gy++) {
+        const py = el.yMm + ((gy + 0.5) / gridN) * el.depthMm;
+        if (!isPointInRects(px, py, blocks)) continue;
+
+        let bestIntensity = 0;
+        for (const poly of lightPolys) {
+          if (isPointInPolygon(px, py, poly.polygon)) {
+            if (poly.intensity > bestIntensity) {
+              bestIntensity = poly.intensity;
+            }
+          }
+        }
+        litScore += bestIntensity;
+      }
+    }
+
+    const level = Math.min(1, Number((litScore / total).toFixed(2)));
+    result[el.id] = {
+      isSunlit: level >= 0.04,
+      level,
+    };
+  }
+
+  return result;
 }

@@ -1,6 +1,7 @@
 # Cloudflare Workers local secrets (.dev.vars - do NOT commit real secrets)
-LINE_CHANNEL_ID=
-# Comma-separated LINE userIds allowed to use the app (supplemented by D1 allowed_users table)
-ALLOWED_LINE_USER_IDS=U0000000000000000000000000000mock
+LINE_MINI_APP_LIFF_ID=
+LINE_MINI_APP_CHANNEL_ID=
+# 個人用途: 許可する LINE userId（web_preview モードでは cloudflare.config.ts が "*" を設定）
+ALLOWED_LINE_USER_IDS=*
 MAX_PLANS_PER_USER=5
-NEXT_PUBLIC_LIFF_MOCK=true
+APP_RUNTIME_MODE=web_preview
