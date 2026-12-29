@@ -19,6 +19,11 @@ Cloudflare Preview (`pnpm build:preview` / `pnpm deploy:preview`) およびロ�
 | ローカル開発 (`vite dev`) / Cloudflare Preview (`CLOUDFLARE_PREVIEW_BUILD=true` / `isPreview: true`) | `web_preview` | 通常 Web アプリ動作（`@line/liff` 非ロード・`ALLOWED_LINE_USER_IDS="*"`） | `{origin}/share/{token}` |
 | Cloudflare 本番 (`vite build` / `vinext-cloudflare deploy`) | `line_mini_app` | 未認証 LINE ミニアプリ動作（IDトークン検証＋許可リスト制） | `https://miniapp.line.me/{LIFF_ID}/share/{token}` |
 
+## ドメイン・アクセス制御メモ
+
+- **カスタムドメイン**: `madorin.yahatapp.dev`（`yahatapp.dev` ゾーン・Production / Preview 両方で有効。[cloudflare.config.ts](cloudflare.config.ts) の `worker.domains` で宣言管理）
+- **Cloudflare Access（Preview 保護）**: Cloudflare アカウント全体で **Preview 環境に対して Cloudflare Access が有効** になっています。アプリ側の Preview モードは `ALLOWED_LINE_USER_IDS="*"` の通常 Web 動作ですが、外部からの不正アクセスは Cloudflare Access 側で保護されます。
+
 ## セットアップ & 開発コマンド
 
 ```bash

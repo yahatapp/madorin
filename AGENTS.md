@@ -17,6 +17,8 @@
 - **UI / Design System**: Material Design 3 トーナルカラーシステム（`src/app/globals.css`）× Tailwind CSS v4 (`@tailwindcss/vite`) × shadcn/ui（最小幅 `320px` 横スクロール禁止、`min-h-11 min-w-11` タップ領域厳守）
 - **Hosting / API**: **Cloudflare Workers** + **`@cloudflare/vite-plugin` v2** + **`cf` CLI** + **`cloudflare.config.ts`**（Wrangler / OpenNext 不使用。`cloudflare:workers` の `env` を `src/db/index.ts` で直接参照）
   - `@cloudflare/vite-plugin` v2 / `cf` の設定ファイルは `cloudflare.config.json` ではなく型付きの **`cloudflare.config.ts`** を使用
+  - カスタムドメインは `madorin.yahatapp.dev`（`yahatapp.dev` ゾーン・Production / Preview ともに有効、`cloudflare.config.ts` の `worker.domains` で宣言）
+  - **Cloudflare Access**: Cloudflare アカウント全体で **Preview に対して Cloudflare Access が有効** になっているため、Preview 環境の `web_preview` モード（`ALLOWED_LINE_USER_IDS = "*"`）はインフラ層で保護されている前提で扱うこと
 - **Database**: **Cloudflare D1 (SQLite)** + **Drizzle ORM** (`src/db/schema.ts`, `drizzle/migrations/`)
 - **寸法・計算ルール**: すべての物理寸法・座標は整数ミリメートル (`mm`) で保持し、尺モジュール (`910mm` / `455mm`) や `m`・`帖`・`坪` は表示層で変換する
 

@@ -13,6 +13,13 @@ export default defineConfig(({ mode, isPreview }) => {
       observability: {
         enabled: true,
       },
+      domains: [
+        {
+          hostname: "madorin.yahatapp.dev",
+          production: true,
+          previews: true,
+        },
+      ],
       workersDev: true,
       previewUrls: true,
       assets: {
