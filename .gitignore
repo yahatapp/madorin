@@ -12,6 +12,9 @@
 /build
 /.open-next/
 /.wrangler/
+/.cloudflare/
+/.vinext/
+/dist/
 .dev.vars
 *.sqlite
 *.sqlite3

@@ -55,6 +55,35 @@ export interface BuildingBlockRect {
   depthMm: number;
 }
 
+export type NotchCorner = "NE" | "NW" | "SE" | "SW";
+
+export type UOpeningSide = "N" | "E" | "S" | "W";
+
+export interface BuildingShapeParams {
+  notchCorner?: NotchCorner;
+  notchWidthMm?: number;
+  notchDepthMm?: number;
+  uOpeningSide?: UOpeningSide;
+  uOpeningWidthMm?: number;
+  uOpeningDepthMm?: number;
+}
+
+export type WindowType = "full" | "waist" | "high";
+
+export interface PlacedWindow {
+  id: string;
+  floor: FloorLevel;
+  /** 建物ローカル外形上の接する外壁方位 */
+  wallSide: CardinalDirection;
+  /** 外壁端（N/Sは左端X、E/Wは上端Y）からのオフセット (mm) */
+  offsetAlongWallMm: number;
+  /** 開口幅 (mm) */
+  widthMm: number;
+  /** 窓種別: 掃き出し / 腰窓 / 高窓 */
+  windowType: WindowType;
+  label?: string;
+}
+
 export interface BuildingFloorConfig {
   floor: FloorLevel;
   /** 建物外形タイプ */
@@ -67,6 +96,8 @@ export interface BuildingFloorConfig {
   boundingWidthMm: number;
   /** 外接矩形の奥行 (mm) */
   boundingDepthMm: number;
+  /** L字・コの字形状の切り欠きパラメータ */
+  shapeParams?: BuildingShapeParams;
   /** L字型・コの字型・カスタム構成用の矩形ブロック群 (建物ローカル座標 mm) */
   blocks: BuildingBlockRect[];
   /** 階高 (mm) — 簡易日当たりシミュレーションの影長さ算出にも利用 */
@@ -166,6 +197,8 @@ export interface FloorPlanDocument {
   land: LandConfig;
   building: BuildingConfig;
   elements: PlacedElement[];
+  /** 外壁に配置する窓アイテム群（日当たり室内光帯シミュレーション用） */
+  windows?: PlacedWindow[];
   sunlight: SunlightSimulationState;
 }
 
@@ -177,6 +210,10 @@ export interface FloorPlanSummary {
   isShared: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface FloorPlanDetail extends FloorPlanSummary {
+  planData: FloorPlanDocument;
 }
 
 export const MAX_PLANS_PER_USER = 5;

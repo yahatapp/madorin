@@ -1,40 +1,48 @@
-# madorin — 家づくり間取り検討 LINE LIFF アプリ
+# madorin — 家づくり間取り検討 LINE ミニアプリ
 
-LINE の LIFF アプリ（無料・ボット審査不要の LINE Login チャネル配下）として動作する、スマートフォン（`320px` 基準）向けの間取り検討 Web アプリケーションです。
+**未認証の LINE ミニアプリ（個人用途・審査不要）** として動作する、スマートフォン（`320px` 基準）向けの間取り検討 Web アプリケーションです。
 
-## MVP 要件
-
-- **LIFF 動作**: LINE Login チャネル配下の LIFF アプリ（ローカル開発用モックモード搭載）
-- **土地・道路・法規**: 土地サイズ入力、前面道路（接道方位・幅員）、セットバック（4m未満道路の自動計算・手動調整）、共用部分（旗竿通路等）入力
-- **建物・階層**: 建物形状入力、1階 / 2階切替と連動要素チェック
-- **プリセット & パラメータ**: トイレ・ユニットバス・洗面・キッチン・LDK・洋室・階段・玄関などのプリセット、階段有効幅等の可変パラメータ、車（軽/普通車/ミニバン）プリセット
-- **日当たりシミュレーション**: 東西南北（北角調整対応）と季節/時間帯別の超簡易日当たりシミュレーション
-- **認証・共有**: LINE ログイン、LINE アカウント ID (`userId`) による利用制限、ユーザーあたり最大 5 件保存、デフォルト共有 ON (`isShared = true`)
-- **UI**: Material Design 3 トーナルデザイン × Tailwind CSS v4 × shadcn/ui（320px モバイル最適化）
+Cloudflare Preview (`pnpm build:preview` / `pnpm deploy:preview`) およびローカル開発 (`pnpm dev`) では自動的に **`web_preview` モード** に切り替わり、LINE ミニアプリではなく**通常の Web アプリ**として動作確認できます。
 
 ## 技術構成
 
-- **Frontend**: Next.js 16 (App Router SPA) + React 19 + TypeScript + `@line/liff`
-- **Hosting / API**: Cloudflare Workers (`@opennextjs/cloudflare` + `wrangler.jsonc`)
-- **Database**: Cloudflare D1 (SQLite) + Drizzle ORM (`src/db/schema.ts`, `drizzle/migrations/`)
+- **Frontend / App Router**: Next.js 16 App Router API surface on **`vinext`** + **Vite 8** + React 19 + TypeScript (`strict: true`) + `@line/liff`（`line_mini_app` モード時のみ動的ロード）
+- **Hosting / Tooling**: **Cloudflare Workers** + **`@cloudflare/vite-plugin` v2** + **`cf` CLI** + **`cloudflare.config.ts`**（Wrangler / OpenNext 廃止）
+  - Note: `@cloudflare/vite-plugin` v2 と `cf` CLI の公式設定ファイル名は `cloudflare.config.json` ではなく型付きの **`cloudflare.config.ts`** です。
+- **Database**: **Cloudflare D1 (SQLite)** + **Drizzle ORM** (`src/db/schema.ts`, `drizzle/migrations/`)
+- **UI**: Material Design 3 トーナルデザイン × Tailwind CSS v4 (`@tailwindcss/vite`) × shadcn/ui（320px モバイル最適化）
+
+## 実行モードの自動切替 (`cloudflare.config.ts`)
+
+| 環境 | `APP_RUNTIME_MODE` | 認証・SDK 動作 | 共有 URL 形式 |
+| --- | --- | --- | --- |
+| ローカル開発 (`vite dev`) / Cloudflare Preview (`CLOUDFLARE_PREVIEW_BUILD=true` / `isPreview: true`) | `web_preview` | 通常 Web アプリ動作（`@line/liff` 非ロード・`ALLOWED_LINE_USER_IDS="*"`） | `{origin}/share/{token}` |
+| Cloudflare 本番 (`vite build` / `vinext-cloudflare deploy`) | `line_mini_app` | 未認証 LINE ミニアプリ動作（IDトークン検証＋許可リスト制） | `https://miniapp.line.me/{LIFF_ID}/share/{token}` |
 
 ## セットアップ & 開発コマンド
 
 ```bash
-# 1. 環境変数テンプレートのコピー
-cp .env.example .env.local
-cp .dev.vars.example .dev.vars
-
-# 2. 開発サーバー起動 (320px モックモードがデフォルト有効)
-pnpm dev
-
-# 3. D1 ローカルマイグレーション適用
+# 1. ローカル D1 マイグレーション適用 (cf CLI)
 pnpm db:migrate:local
 
-# 4. 検証一式
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm build
-pnpm cf:build
+# 2. 開発サーバー起動 (web_preview モード / 通常Web動作)
+pnpm dev
+
+# 3. 検証一式
+pnpm typecheck        # cf workers types && tsc --noEmit
+pnpm lint             # ESLint
+pnpm test             # Vitest 単体・APIテスト
+pnpm build            # 本番ビルド (line_mini_app モード)
+pnpm build:preview    # プレビュービルド (web_preview モード)
+
+# 4. Cloudflare デプロイ (cf CLI / vinext-cloudflare)
+pnpm deploy:preview   # Cloudflare Preview デプロイ (通常Webアプリ動作)
+pnpm deploy           # 本番デプロイ (未認証 LINE ミニアプリ動作)
 ```
+
+## 本番環境変数（未認証 LINE ミニアプリ）
+
+- `LINE_MINI_APP_LIFF_ID`: LINE ミニアプリチャネルの LIFF ID
+- `LINE_MINI_APP_CHANNEL_ID`: LINE ミニアプリチャネルのチャネル ID（ID トークン検証用）
+- `ALLOWED_LINE_USER_IDS`: 個人利用で許可する LINE `userId`（カンマ区切り、D1 `allowed_users` テーブル併用）
+- `MAX_PLANS_PER_USER`: ユーザーごとの保存上限（最大 `5`）

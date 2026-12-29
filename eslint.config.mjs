@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
     ".next/**",
     ".open-next/**",
     ".wrangler/**",
+    ".cloudflare/**",
+    "dist/**",
     "out/**",
     "build/**",
     ".agents/**",

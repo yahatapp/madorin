@@ -1,18 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_JP } from "next/font/google";
-import { LiffProvider } from "@/components/providers/liff-provider";
+import { LineMiniAppProvider } from "@/components/providers/line-mini-app-provider";
 import "./globals.css";
 
-const notoSansJp = Noto_Sans_JP({
-  variable: "--font-noto-sans-jp",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
 export const metadata: Metadata = {
-  title: "間取りプランナー | LINE LIFF 家づくり検討アプリ",
+  title: "間取りプランナー | LINE ミニアプリ 家づくり検討ツール",
   description:
-    "土地・前面道路・セットバック・1F/2F間取り・階段幅・車配置・日当たりをスマホ320pxから手軽にシミュレーションできるLINE LIFFアプリ",
+    "土地・前面道路・セットバック・1F/2F間取り・階段幅・車配置・窓連動日当たりをスマホ320pxから手軽にシミュレーションできる未認証LINEミニアプリ（Webプレビュー対応）",
 };
 
 export const viewport: Viewport = {
@@ -28,9 +21,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" className={`${notoSansJp.variable} h-full antialiased`}>
+    <html lang="ja" className="h-full antialiased">
       <body className="min-h-full min-w-[320px] overflow-x-hidden flex flex-col">
-        <LiffProvider>{children}</LiffProvider>
+        <LineMiniAppProvider>{children}</LineMiniAppProvider>
       </body>
     </html>
   );

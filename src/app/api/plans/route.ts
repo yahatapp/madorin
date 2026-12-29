@@ -5,6 +5,7 @@ import { createDefaultFloorPlan } from "@/config/presets";
 import { getCloudflareBindings, getDb } from "@/db";
 import { floorPlans, users } from "@/db/schema";
 import { verifyLineRequest } from "@/lib/auth/line-auth";
+import { normalizeFloorPlanDocument } from "@/lib/plan-schema";
 import { resolveMaxPlansPerUser } from "@/types/floor-plan";
 
 const MAX_PLANS_ERROR_MARKER = "MAX_PLANS_PER_USER_EXCEEDED";
@@ -102,7 +103,9 @@ export async function POST(request: Request) {
   const now = new Date().toISOString();
   const planId = crypto.randomUUID();
   const shareToken = crypto.randomUUID().replaceAll("-", "");
-  const planDocument = parsed.data.planData ?? createDefaultFloorPlan();
+  const planDocument = parsed.data.planData
+    ? normalizeFloorPlanDocument(parsed.data.planData)
+    : createDefaultFloorPlan();
 
   const upsertUserQuery = db
     .insert(users)

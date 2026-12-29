@@ -1,11 +1,13 @@
 import { and, eq } from "drizzle-orm";
 import type { AppDatabase } from "@/db";
 import { allowedUsers } from "@/db/schema";
+import type { AppRuntimeMode } from "@/types/cloudflare";
 
 export interface AuthenticatedLineUser {
   lineUserId: string;
   displayName: string;
   pictureUrl: string | null;
+  authMode: AppRuntimeMode;
   isMock: boolean;
 }
 
@@ -20,6 +22,9 @@ interface LineVerifyResponse {
   error?: string;
   error_description?: string;
 }
+
+export const DEFAULT_WEB_PREVIEW_USER_ID = "web-preview-user";
+export const DEFAULT_WEB_PREVIEW_DISPLAY_NAME = "Webプレビュー";
 
 export function parseAllowedLineUserIds(raw?: string | null): Set<string> {
   if (!raw) return new Set();
@@ -70,36 +75,61 @@ function extractIdToken(request: Request): string | null {
   return lineTokenHeader?.trim() || null;
 }
 
+export function isWebPreviewEnv(env: CloudflareEnv): boolean {
+  if (env.APP_RUNTIME_MODE === "line_mini_app") {
+    return false;
+  }
+  if (env.APP_RUNTIME_MODE === "web_preview") {
+    return true;
+  }
+  return env.NEXT_PUBLIC_LIFF_MOCK === "true";
+}
+
+function safeDecodeHeader(value: string | null): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    return decodeURIComponent(trimmed);
+  } catch {
+    return trimmed;
+  }
+}
+
 export async function verifyLineRequest(
   request: Request,
   env: CloudflareEnv,
   db: AppDatabase | null,
 ): Promise<LineAuthResult> {
-  const mockEnabled = env.NEXT_PUBLIC_LIFF_MOCK === "true";
+  const webPreviewMode = isWebPreviewEnv(env);
   const token = extractIdToken(request);
 
-  if (mockEnabled && (!token || token === "mock-id-token")) {
-    const mockUserId =
+  if (webPreviewMode && (!token || token === "mock-id-token" || token === "web-preview-token")) {
+    const previewUserId =
+      request.headers.get("x-web-preview-user-id")?.trim() ||
       request.headers.get("x-mock-line-user-id")?.trim() ||
-      "U0000000000000000000000000000mock";
-    const mockName =
-      request.headers.get("x-mock-line-name")?.trim() || "テスト施主";
+      DEFAULT_WEB_PREVIEW_USER_ID;
+    const previewName =
+      safeDecodeHeader(request.headers.get("x-web-preview-name")) ||
+      safeDecodeHeader(request.headers.get("x-mock-line-name")) ||
+      DEFAULT_WEB_PREVIEW_DISPLAY_NAME;
 
-    const allowed = await isLineUserAllowed(mockUserId, env, db);
+    const allowed = await isLineUserAllowed(previewUserId, env, db);
     if (!allowed) {
       return {
         ok: false,
         status: 403,
-        error: "このLINEアカウントIDは利用許可リストに登録されていません。",
+        error: "このアカウントIDは利用許可リストに登録されていません。",
       };
     }
 
     return {
       ok: true,
       user: {
-        lineUserId: mockUserId,
-        displayName: mockName,
+        lineUserId: previewUserId,
+        displayName: previewName,
         pictureUrl: null,
+        authMode: "web_preview",
         isMock: true,
       },
     };
@@ -109,15 +139,16 @@ export async function verifyLineRequest(
     return {
       ok: false,
       status: 401,
-      error: "LINEログイン認証トークンが見つかりません。",
+      error: "LINEミニアプリの認証トークンが見つかりません。",
     };
   }
 
-  if (!env.LINE_CHANNEL_ID) {
+  const channelId = env.LINE_MINI_APP_CHANNEL_ID || env.LINE_CHANNEL_ID;
+  if (!channelId) {
     return {
       ok: false,
       status: 500,
-      error: "LINE_CHANNEL_ID が設定されていません。",
+      error: "LINE_MINI_APP_CHANNEL_ID が設定されていません。",
     };
   }
 
@@ -128,7 +159,7 @@ export async function verifyLineRequest(
     },
     body: new URLSearchParams({
       id_token: token,
-      client_id: env.LINE_CHANNEL_ID,
+      client_id: channelId,
     }),
   });
 
@@ -164,6 +195,7 @@ export async function verifyLineRequest(
       lineUserId: payload.sub,
       displayName: payload.name || "LINEユーザー",
       pictureUrl: payload.picture ?? null,
+      authMode: "line_mini_app",
       isMock: false,
     },
   };

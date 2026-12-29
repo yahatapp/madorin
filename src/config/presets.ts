@@ -1,4 +1,51 @@
-import type { FloorPlanDocument, PresetDefinition } from "@/types/floor-plan";
+import type { FloorPlanDocument, PresetDefinition, WindowType } from "@/types/floor-plan";
+
+/**
+ * 窓プリセット仕様（日当たり室内光帯シミュレーション用）
+ */
+export interface WindowPresetSpec {
+  type: WindowType;
+  name: string;
+  shortLabel: string;
+  defaultWidthMm: number;
+  minWidthMm: number;
+  maxWidthMm: number;
+  topMm: number;
+  sillMm: number;
+}
+
+export const WINDOW_PRESETS: ReadonlyArray<WindowPresetSpec> = [
+  {
+    type: "full",
+    name: "掃き出し窓",
+    shortLabel: "掃出窓",
+    defaultWidthMm: 1820,
+    minWidthMm: 910,
+    maxWidthMm: 3640,
+    topMm: 2000,
+    sillMm: 0,
+  },
+  {
+    type: "waist",
+    name: "腰窓",
+    shortLabel: "腰窓",
+    defaultWidthMm: 1365,
+    minWidthMm: 600,
+    maxWidthMm: 2730,
+    topMm: 2000,
+    sillMm: 900,
+  },
+  {
+    type: "high",
+    name: "高窓（ハイサイド）",
+    shortLabel: "高窓",
+    defaultWidthMm: 1365,
+    minWidthMm: 455,
+    maxWidthMm: 2730,
+    topMm: 2400,
+    sillMm: 1800,
+  },
+];
 
 /**
  * MVP 主要要素 & 車両プリセットカタログ（雛形）
@@ -359,7 +406,69 @@ export const ELEMENT_PRESETS: ReadonlyArray<PresetDefinition> = [
       },
     ],
   },
+  {
+    id: "hallway",
+    name: "廊下・ホール",
+    shortLabel: "廊下",
+    category: "room",
+    allowedFloors: [1, 2],
+    defaultWidthMm: 910,
+    defaultDepthMm: 2730,
+    minWidthMm: 780,
+    maxWidthMm: 2730,
+    minDepthMm: 910,
+    maxDepthMm: 7280,
+    parameters: [
+      {
+        key: "hasStorage",
+        label: "物入併設",
+        type: "boolean",
+        defaultValue: false,
+      },
+    ],
+  },
+  {
+    id: "storage-wic",
+    name: "収納 / WIC・パントリー",
+    shortLabel: "収納",
+    category: "storage",
+    allowedFloors: [1, 2],
+    defaultWidthMm: 1820,
+    defaultDepthMm: 1820,
+    minWidthMm: 910,
+    maxWidthMm: 3640,
+    minDepthMm: 910,
+    maxDepthMm: 3640,
+    parameters: [
+      {
+        key: "storageType",
+        label: "収納種別",
+        type: "select",
+        options: [
+          { label: "WIC (ウォークイン)", value: "wic" },
+          { label: "パントリー", value: "pantry" },
+          { label: "クローゼット", value: "closet" },
+          { label: "SCL (土間収納)", value: "scl" },
+        ],
+        defaultValue: "wic",
+      },
+    ],
+  },
 ];
+
+export function getPresetById(presetId: string): PresetDefinition | undefined {
+  return ELEMENT_PRESETS.find((p) => p.id === presetId);
+}
+
+export function getDefaultParamsForPreset(
+  preset: PresetDefinition,
+): Record<string, number | string | boolean> {
+  const params: Record<string, number | string | boolean> = {};
+  for (const spec of preset.parameters) {
+    params[spec.key] = spec.defaultValue;
+  }
+  return params;
+}
 
 export function createDefaultFloorPlan(): FloorPlanDocument {
   return {
@@ -424,7 +533,7 @@ export function createDefaultFloorPlan(): FloorPlanDocument {
       {
         id: "el-ldk-1",
         presetId: "ldk",
-        label: "LDK (18帖)",
+        label: "LDK",
         category: "room",
         floor: 1,
         xMm: 0,
@@ -445,7 +554,12 @@ export function createDefaultFloorPlan(): FloorPlanDocument {
         widthMm: 1820,
         depthMm: 1820,
         rotationDeg: 0,
-        params: { stairWidthMm: 780, stepCount: 14, treadDepthMm: 220 },
+        params: {
+          stairWidthMm: 780,
+          stepCount: 14,
+          treadDepthMm: 220,
+          syncGroupId: "sync-stairs-1",
+        },
       },
       {
         id: "el-toilet-1",
@@ -461,6 +575,37 @@ export function createDefaultFloorPlan(): FloorPlanDocument {
         params: { hasHandWashCounter: false, doorType: "swing" },
       },
       {
+        id: "el-stairs-2",
+        presetId: "stairs-u",
+        label: "折り返し階段",
+        category: "stairs",
+        floor: 2,
+        xMm: 5460,
+        yMm: 1820,
+        widthMm: 1820,
+        depthMm: 1820,
+        rotationDeg: 0,
+        params: {
+          stairWidthMm: 780,
+          stepCount: 14,
+          treadDepthMm: 220,
+          syncGroupId: "sync-stairs-1",
+        },
+      },
+      {
+        id: "el-bedroom-2",
+        presetId: "bedroom",
+        label: "主寝室",
+        category: "room",
+        floor: 2,
+        xMm: 0,
+        yMm: 1820,
+        widthMm: 4550,
+        depthMm: 3640,
+        rotationDeg: 0,
+        params: { closetIncluded: true },
+      },
+      {
         id: "el-car-lot",
         presetId: "car-compact",
         label: "普通車スペース",
@@ -472,6 +617,44 @@ export function createDefaultFloorPlan(): FloorPlanDocument {
         depthMm: 4000,
         rotationDeg: 0,
         params: { doorMarginMm: 650 },
+      },
+    ],
+    windows: [
+      {
+        id: "win-1f-s1",
+        floor: 1,
+        wallSide: "S",
+        offsetAlongWallMm: 910,
+        widthMm: 2730,
+        windowType: "full",
+        label: "南掃き出し窓",
+      },
+      {
+        id: "win-1f-e1",
+        floor: 1,
+        wallSide: "E",
+        offsetAlongWallMm: 3640,
+        widthMm: 1365,
+        windowType: "waist",
+        label: "東腰窓",
+      },
+      {
+        id: "win-2f-s1",
+        floor: 2,
+        wallSide: "S",
+        offsetAlongWallMm: 910,
+        widthMm: 1820,
+        windowType: "full",
+        label: "2F南掃き出し窓",
+      },
+      {
+        id: "win-2f-e1",
+        floor: 2,
+        wallSide: "E",
+        offsetAlongWallMm: 1820,
+        widthMm: 1365,
+        windowType: "waist",
+        label: "2F東腰窓",
       },
     ],
     sunlight: {

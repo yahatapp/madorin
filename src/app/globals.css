@@ -112,7 +112,7 @@
   --color-outline: var(--outline);
   --color-outline-variant: var(--outline-variant);
 
-  --font-sans: var(--font-noto-sans-jp), system-ui, -apple-system, sans-serif;
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", system-ui, -apple-system, sans-serif;
 }
 
 html,
